@@ -1,0 +1,143 @@
+/* Admin Styles for WP Database Maker */
+
+.wpdm-create-form {
+    max-width: 800px;
+}
+
+#wpdm-fields-container {
+    margin: 20px 0;
+}
+
+.wpdm-field-row {
+    background: #f9f9f9;
+    border: 1px solid #ddd;
+    padding: 15px;
+    margin-bottom: 15px;
+    border-radius: 4px;
+    position: relative;
+}
+
+.wpdm-field-row h4 {
+    margin: 0 0 15px 0;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #ddd;
+}
+
+.wpdm-field-row .field-group {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+}
+
+.wpdm-field-row .field-item {
+    flex: 1;
+    min-width: 200px;
+}
+
+.wpdm-field-row label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 5px;
+}
+
+.wpdm-field-row input[type="text"],
+.wpdm-field-row select {
+    width: 100%;
+}
+
+.wpdm-field-row .checkbox-group {
+    display: flex;
+    gap: 20px;
+    margin-top: 10px;
+}
+
+.wpdm-field-row .checkbox-group label {
+    display: inline-flex;
+    align-items: center;
+    font-weight: normal;
+}
+
+.wpdm-field-row .checkbox-group input[type="checkbox"] {
+    margin-right: 5px;
+}
+
+.wpdm-remove-field {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    color: #b32d2e;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.wpdm-remove-field:hover {
+    color: #dc3232;
+}
+
+.wpdm-list-tables {
+    margin-top: 20px;
+}
+
+.wpdm-row-form {
+    background: #fff;
+    border: 1px solid #ccd0d4;
+    padding: 20px;
+    margin: 20px 0;
+}
+
+.wpdm-row-form h2 {
+    margin-top: 0;
+}
+
+/* Make shortcode input easier to copy */
+input[readonly][onclick] {
+    cursor: pointer;
+    background: #f0f0f1;
+}
+
+input[readonly][onclick]:focus {
+    background: #fff;
+    border-color: #2271b1;
+}
+
+/* Pagination Styles */
+.tablenav-pages .page-numbers {
+    display: inline-block;
+    padding: 3px 6px;
+    margin: 0 1px;
+    border: 1px solid #ccc;
+    background: #f7f7f7;
+    text-decoration: none;
+    border-radius: 3px;
+    font-size: 12px;
+    color: #555;
+    min-width: 16px;
+    text-align: center;
+}
+
+.tablenav-pages .page-numbers.current {
+    background: #0073aa;
+    color: #fff;
+    border-color: #0073aa;
+    font-weight: bold;
+}
+
+.tablenav-pages .page-numbers:hover:not(.current):not(.dots) {
+    background: #eee;
+    color: #23282d;
+}
+
+.tablenav-pages .page-numbers.dots {
+    border: none;
+    background: transparent;
+}
+
+/* Custom Table Info - replaces standard notice to avoid auto-move */
+.wpdm-table-info {
+    background: #fff;
+    border-left: 4px solid #72aee6;
+    box-shadow: 0 1px 1px 0 rgba(0, 0, 0, .1);
+    margin: 20px 0;
+    padding: 10px 12px;
+}

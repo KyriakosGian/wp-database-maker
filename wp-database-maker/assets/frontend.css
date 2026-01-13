@@ -1,0 +1,497 @@
+/* Frontend Styles for WP Database Maker */
+
+.wpdm-frontend-wrapper {
+    margin: 20px 0;
+}
+
+.wpdm-message {
+    padding: 12px 15px;
+    margin-bottom: 20px;
+    border-radius: 4px;
+    border-left: 4px solid;
+}
+
+.wpdm-success {
+    background: #d4edda;
+    border-color: #28a745;
+    color: #155724;
+}
+
+.wpdm-search-form {
+    margin-bottom: 20px;
+    padding: 15px;
+    background: #f8f9fa;
+    border-radius: 4px;
+}
+
+.wpdm-search-form form {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.wpdm-search-form input[type="text"] {
+    flex: 1;
+    min-width: 200px;
+    padding: 8px 12px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+}
+
+.wpdm-search-button {
+    padding: 8px 20px;
+    background: #0073aa;
+    color: #fff;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.wpdm-search-button:hover {
+    background: #005a87;
+}
+
+.wpdm-clear-search {
+    padding: 8px 15px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    text-decoration: none;
+    color: #555;
+}
+
+.wpdm-clear-search:hover {
+    background: #f0f0f0;
+}
+
+.wpdm-frontend-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 20px;
+}
+
+.wpdm-frontend-table thead {
+    background: #f8f9fa;
+}
+
+.wpdm-frontend-table th,
+.wpdm-frontend-table td {
+    padding: 12px;
+    text-align: left;
+    border: 1px solid #ddd;
+}
+
+.wpdm-frontend-table th {
+    font-weight: 600;
+    color: #333;
+}
+
+.wpdm-frontend-table tbody tr:nth-child(even) {
+    background: #f8f9fa;
+}
+
+.wpdm-frontend-table tbody tr:hover {
+    background: #e9ecef;
+}
+
+.wpdm-edit-button {
+    display: inline-block;
+    padding: 6px 12px;
+    background: #0073aa;
+    color: #fff !important;
+    text-decoration: none;
+    border-radius: 3px;
+    font-size: 13px;
+}
+
+.wpdm-edit-button:hover {
+    background: #005a87;
+}
+
+.wpdm-no-results {
+    padding: 20px;
+    text-align: center;
+    color: #666;
+    font-style: italic;
+}
+
+/* Frontend Edit Form */
+.wpdm-frontend-edit {
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    padding: 20px;
+    margin: 20px 0;
+}
+
+.wpdm-frontend-edit h3 {
+    margin-top: 0;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #ddd;
+}
+
+.wpdm-edit-table {
+    width: 100%;
+    margin: 20px 0;
+}
+
+.wpdm-edit-table th {
+    width: 25%;
+    padding: 10px;
+    text-align: left;
+    font-weight: 600;
+}
+
+.wpdm-edit-table td {
+    padding: 10px;
+}
+
+.wpdm-edit-table input[type="text"],
+.wpdm-edit-table input[type="date"],
+.wpdm-edit-table input[type="number"],
+.wpdm-edit-table textarea {
+    width: 100%;
+    padding: 8px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+}
+
+.wpdm-edit-table textarea {
+    font-family: inherit;
+    resize: vertical;
+}
+
+.wpdm-save-button {
+    padding: 10px 20px;
+    background: #0073aa;
+    color: #fff;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 14px;
+}
+
+.wpdm-save-button:hover {
+    background: #005a87;
+}
+
+.wpdm-cancel-button {
+    display: inline-block;
+    padding: 10px 20px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    text-decoration: none;
+    color: #555;
+    margin-left: 10px;
+}
+
+.wpdm-cancel-button:hover {
+    background: #f0f0f0;
+}
+
+/* Pagination */
+.wpdm-pagination {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    justify-content: center;
+    margin: 20px 0;
+    flex-wrap: wrap;
+}
+
+.wpdm-page-link {
+    display: inline-block;
+    padding: 8px 12px;
+    border: 1px solid #ddd;
+    border-radius: 3px;
+    text-decoration: none;
+    color: #0073aa;
+    background: #fff;
+    transition: all 0.2s;
+}
+
+.wpdm-page-link:hover {
+    background: #0073aa;
+    color: #fff;
+    border-color: #0073aa;
+}
+
+.wpdm-page-current {
+    display: inline-block;
+    padding: 8px 12px;
+    border: 1px solid #0073aa;
+    border-radius: 3px;
+    background: #0073aa;
+    color: #fff;
+    font-weight: 600;
+}
+
+.wpdm-page-dots {
+    padding: 8px 4px;
+    color: #666;
+}
+
+.wpdm-pagination-info {
+    text-align: center;
+    color: #666;
+    font-size: 14px;
+    margin: 10px 0;
+}
+
+/* Sortable Headers */
+.wpdm-frontend-table th.wpdm-sortable {
+    cursor: pointer;
+    user-select: none;
+}
+
+.wpdm-frontend-table th.wpdm-sortable a {
+    color: inherit;
+    text-decoration: none;
+    display: block;
+    padding: 4px;
+}
+
+.wpdm-frontend-table th.wpdm-sortable a:hover {
+    background: rgba(0, 0, 0, 0.05);
+}
+
+.wpdm-frontend-table th.wpdm-sorted {
+    background: #e9ecef;
+    font-weight: 700;
+}
+
+/* Frontend Submission Form */
+.wpdm-frontend-form-wrapper {
+    max-width: 600px;
+    margin: 20px auto;
+}
+
+.wpdm-message.wpdm-error {
+    background: #f8d7da;
+    border-color: #dc3545;
+    color: #721c24;
+}
+
+.wpdm-submission-form {
+    background: #fff;
+    padding: 30px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+}
+
+.wpdm-form-fields {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.wpdm-form-field {
+    display: flex;
+    flex-direction: column;
+}
+
+.wpdm-form-field label {
+    font-weight: 600;
+    margin-bottom: 8px;
+    color: #333;
+}
+
+.wpdm-form-field input[type="text"],
+
+.wpdm-required {
+    color: #dc3545;
+    font-weight: bold;
+    margin-left: 2px;
+}
+
+.wpdm-form-field input[type="email"],
+.wpdm-form-field input[type="url"],
+.wpdm-form-field input[type="date"],
+.wpdm-form-field input[type="number"],
+.wpdm-form-field select,
+.wpdm-form-field textarea {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-size: 14px;
+}
+
+.wpdm-form-field textarea {
+    font-family: inherit;
+    resize: vertical;
+}
+
+.wpdm-checkbox-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: normal !important;
+}
+
+.wpdm-form-submit {
+    margin-top: 20px;
+}
+
+.wpdm-submit-button {
+    width: 100%;
+    padding: 12px 24px;
+    background: #0073aa;
+    color: #fff;
+    border: none;
+    border-radius: 4px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.wpdm-submit-button:hover {
+    background: #005a87;
+}
+
+/* Action Buttons - Enhanced Styling */
+.wpdm-actions {
+    white-space: nowrap;
+    text-align: center;
+}
+
+.wpdm-status-toggle,
+.wpdm-edit-button {
+    display: inline-block;
+    padding: 6px 12px;
+    margin: 0 3px;
+    border-radius: 4px;
+    text-decoration: none !important;
+    font-size: 16px;
+    line-height: 1;
+    transition: all 0.2s ease;
+    border: 2px solid;
+}
+
+/* Status Toggle - Pending (⏳) */
+.wpdm-status-toggle[title*="Approve"] {
+    background: #fff3cd;
+    border-color: #ffc107;
+    color: #856404;
+}
+
+.wpdm-status-toggle[title*="Approve"]:hover {
+    background: #ffc107;
+    border-color: #e0a800;
+    transform: scale(1.1);
+    box-shadow: 0 2px 8px rgba(255, 193, 7, 0.3);
+}
+
+/* Status Toggle - Approved (👁️) */
+.wpdm-status-toggle[title*="Hide"] {
+    background: #d4edda;
+    border-color: #28a745;
+    color: #155724;
+}
+
+.wpdm-status-toggle[title*="Hide"]:hover {
+    background: #28a745;
+    color: white;
+    border-color: #218838;
+    transform: scale(1.1);
+    box-shadow: 0 2px 8px rgba(40, 167, 69, 0.3);
+}
+
+/* Edit Button Override (✏️) */
+.wpdm-actions .wpdm-edit-button {
+    background: #e7f3ff !important;
+    border-color: #007bff;
+    color: #004085 !important;
+}
+
+.wpdm-actions .wpdm-edit-button:hover {
+    background: #007bff !important;
+    color: white !important;
+    border-color: #0056b3;
+    transform: scale(1.1);
+    box-shadow: 0 2px 8px rgba(0, 123, 255, 0.3);
+}
+
+/* Responsive Table Styles (Horizontal Scroll) */
+.wpdm-table-responsive {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    width: 100%;
+    margin-bottom: 20px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+}
+
+.wpdm-frontend-table {
+    margin-bottom: 0;
+    /* Margin handled by wrapper */
+    border: none;
+}
+
+.wpdm-frontend-table th,
+.wpdm-frontend-table td {
+    white-space: nowrap;
+    /* Prevent text wrapping to force generic scrolling behavior */
+}
+
+/* Lightbox Overlay Styles */
+.wpdm-lightbox-overlay {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.9);
+    z-index: 99999;
+    align-items: center;
+    justify-content: center;
+}
+
+.wpdm-lightbox-content {
+    position: relative;
+    max-width: 90%;
+    max-height: 90%;
+}
+
+.wpdm-lightbox-image {
+    max-width: 100%;
+    max-height: 90vh;
+    display: block;
+    border-radius: 4px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+}
+
+.wpdm-lightbox-close {
+    position: absolute;
+    top: -40px;
+    right: 0;
+    color: #fff;
+    font-size: 40px;
+    font-weight: bold;
+    cursor: pointer;
+    line-height: 1;
+    transition: color 0.2s ease;
+}
+
+.wpdm-lightbox-close:hover {
+    color: #ddd;
+}
+
+@media (max-width: 768px) {
+    .wpdm-lightbox-content {
+        max-width: 95%;
+        max-height: 95%;
+    }
+    
+    .wpdm-lightbox-close {
+        top: 10px;
+        right: 10px;
+        background: rgba(0, 0, 0, 0.5);
+        padding: 5px 12px;
+        border-radius: 50%;
+        font-size: 30px;
+    }
+}

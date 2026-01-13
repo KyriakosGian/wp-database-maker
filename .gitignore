@@ -1,0 +1,19 @@
+# WordPress & OS
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.log
+node_modules/
+.sass-cache/
+
+# Archives
+*.zip
+*.tar
+*.gz
+*.rar
+
+# Plugin specific
+.env
+/vendor/
+composer.lock

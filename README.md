@@ -7,6 +7,8 @@
 
 A powerful WordPress plugin for creating and managing custom database tables with a beautiful frontend interface, comprehensive validation, and backup/restore capabilities.
 
+![Main Dashboard](wp-database-maker/assets/screenshot-1.png)
+
 ## 🚀 Features
 
 ### Core Functionality
@@ -18,6 +20,8 @@ A powerful WordPress plugin for creating and managing custom database tables wit
 - **User Submissions** - Public submission forms for user-generated content
 - **Admin Moderation** - Approve, edit, hide, or delete user submissions
 
+![Admin Moderation](wp-database-maker/assets/screenshot-2.png)
+
 ### Advanced Features
 - **Backup & Restore** - JSON-based backup system for schema and data
 - **Import/Export** - CSV import/export with UTF-8 support
@@ -27,6 +31,8 @@ A powerful WordPress plugin for creating and managing custom database tables wit
 - **Search & Filter** - Real-time search with status filtering
 - **Sortable Columns** - Click column headers to sort data
 
+![Backup & Restore](wp-database-maker/assets/screenshot-3.png)
+
 ### Professional UX
 - **Responsive Design** - Works perfectly on all devices
 - **Smart Pagination** - Button-based navigation with ellipsis for large datasets
@@ -34,6 +40,8 @@ A powerful WordPress plugin for creating and managing custom database tables wit
 - **Color Pickers** - Native HTML5 color pickers for styling
 - **Row Hover Effects** - Custom hover colors for better UX
 - **Compact Action Buttons** - Streamlined interface
+
+![Frontend Display](wp-database-maker/assets/screenshot-4.png)
 
 ## 📦 Installation
 
@@ -167,23 +175,14 @@ Access styling from: **Manage Table → Settings Tab → Styling**
 
 #### Display Table
 ```
-[database_maker table="slug" search="true" pagination="true" per_page="10"]
+[database_maker table="slug"]
 ```
-
-**Parameters:**
-- `table` (required) - Table slug
-- `search` (optional) - Enable search (default: true)
-- `pagination` (optional) - Enable pagination (default: true)
-- `per_page` (optional) - Records per page (default: 10)
 
 #### Submission Form
 ```
-[database_maker_form table="slug" redirect_url="/thank-you/"]
+[database_maker_form table="slug"]
 ```
-
-**Parameters:**
-- `table` (required) - Table slug
-- `redirect_url` (optional) - Redirect after submission
+![Submission Form](wp-database-maker/assets/screenshot-5.png)
 
 ### Schema Management
 

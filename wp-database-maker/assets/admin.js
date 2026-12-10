@@ -1,5 +1,9 @@
 /**
  * Admin JavaScript for WP Database Maker
+ *
+ * Handles dynamic table creation fields, schema conditional rows,
+ * bulk selection, confirmation dialogs, color pickers, clipboard copy,
+ * and per-field WordPress Media Uploader (storing attachment IDs).
  */
 
 document.addEventListener('DOMContentLoaded', function () {
@@ -9,14 +13,14 @@ document.addEventListener('DOMContentLoaded', function () {
     const container = document.getElementById('wpdm-fields-container');
     const addBtn = document.getElementById('wpdm-add-field');
 
-    // Helper to hide/show elements
-    function toggleDisplay(element, show) {
-        if (!element) return;
-        element.style.display = show ? 'block' : 'none';
-        // Note: slideDown/slideUp animations are removed in favor of instant toggle for performance
+    function toggleDisplay(element, show, displayType) {
+        if (!element) {
+            return;
+        }
+        element.style.display = show ? (displayType || 'block') : 'none';
     }
 
-    // Add field button click
+    // Add field button in Create Table screen
     if (addBtn) {
         addBtn.addEventListener('click', function (e) {
             e.preventDefault();
@@ -24,70 +28,245 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
-    // Delegated Events (Click, Blur, Change)
+    // Delegated click handlers
     document.addEventListener('click', function (e) {
-        // Remove field button
+        // Remove field row
         if (e.target.matches('.wpdm-remove-field')) {
             e.preventDefault();
             const row = e.target.closest('.wpdm-field-row');
             if (row) {
                 row.remove();
             }
+            return;
+        }
+
+        // Click-to-select shortcode inputs
+        if (e.target.matches('.wpdm-shortcode-input')) {
+            e.target.select();
+            return;
+        }
+
+        // Copy to clipboard button
+        const copyBtn = e.target.closest('.wpdm-copy-btn');
+        if (copyBtn) {
+            const text = copyBtn.getAttribute('data-clipboard-text') || '';
+            copyTextWithFeedback(copyBtn, text);
+            return;
+        }
+
+        // WordPress Media Uploader (per-field instance to avoid cross-field overwrite bug)
+        const uploadBtn = e.target.closest('.wpdm-upload-image-btn');
+        if (uploadBtn) {
+            e.preventDefault();
+            openMediaUploaderForField(uploadBtn);
+            return;
+        }
+
+        // Remove selected image
+        if (e.target.matches('.wpdm-remove-image-btn')) {
+            e.preventDefault();
+            const wrapper = e.target.closest('.wpdm-media-field');
+            if (wrapper) {
+                const inputField = wrapper.querySelector('.wpdm-image-input');
+                const preview = wrapper.querySelector('.wpdm-image-preview');
+                if (inputField) {
+                    inputField.value = '';
+                }
+                if (preview) {
+                    preview.textContent = '';
+                }
+            }
         }
     });
 
+    // Confirmation prompts on destructive POST forms
+    document.addEventListener('submit', function (e) {
+        const form = e.target;
+        if (form.matches('.wpdm-confirm-form')) {
+            const msg = form.getAttribute('data-confirm');
+            if (msg && !window.confirm(msg)) {
+                e.preventDefault();
+            }
+            return;
+        }
+
+        // Confirm bulk delete
+        if (form.id === 'wpdm-bulk-form') {
+            const actionSelect = document.getElementById('wpdm-bulk-action-selector');
+            const checked = document.querySelectorAll('.wpdm-record-checkbox:checked');
+            if (!actionSelect || !actionSelect.value) {
+                e.preventDefault();
+                return;
+            }
+            if (checked.length === 0) {
+                e.preventDefault();
+                return;
+            }
+            if (actionSelect.value === 'delete') {
+                if (!window.confirm('Are you sure you want to permanently delete the selected records?')) {
+                    e.preventDefault();
+                }
+            }
+        }
+    });
+
+    // Select-all checkbox for bulk actions
+    const selectAll = document.getElementById('wpdm-select-all');
+    if (selectAll) {
+        selectAll.addEventListener('change', function () {
+            document.querySelectorAll('.wpdm-record-checkbox').forEach(function (cb) {
+                cb.checked = selectAll.checked;
+            });
+        });
+    }
+
+    // Auto-generate column slug from field label
     document.addEventListener('focusout', function (e) {
-        // Auto-generate slug from field name
         if (e.target.matches('.wpdm-field-name')) {
             const row = e.target.closest('.wpdm-field-row');
-            const slugInput = row.querySelector('.wpdm-field-slug');
-
+            const slugInput = row ? row.querySelector('.wpdm-field-slug') : null;
             if (slugInput && slugInput.value === '') {
-                const name = e.target.value;
-                const slug = name.toLowerCase()
+                slugInput.value = e.target.value
+                    .toLowerCase()
                     .replace(/[^a-z0-9]+/g, '_')
-                    .replace(/^_+|_+$/g, '');
-                slugInput.value = slug;
+                    .replace(/^_+|_+$/g, '')
+                    .slice(0, 48);
             }
         }
     });
 
+    // Conditional fields in Create Table form
     document.addEventListener('change', function (e) {
-        // Show/hide field-specific options based on type
         if (e.target.matches('.wpdm-field-type')) {
             const row = e.target.closest('.wpdm-field-row');
+            if (!row) {
+                return;
+            }
             const fieldType = e.target.value;
+            toggleDisplay(row.querySelector('.wpdm-dropdown-options'), fieldType === 'dropdown');
+            toggleDisplay(row.querySelector('.wpdm-integer-size'), fieldType === 'integer');
+            toggleDisplay(row.querySelector('.wpdm-decimal-options'), fieldType === 'number');
+            toggleDisplay(row.querySelector('.wpdm-text-size'), fieldType === 'text');
+        }
+    });
 
-            // Hide all conditional fields
-            toggleDisplay(row.querySelector('.wpdm-dropdown-options'), false);
-            toggleDisplay(row.querySelector('.wpdm-integer-size'), false);
-            toggleDisplay(row.querySelector('.wpdm-decimal-options'), false);
-            toggleDisplay(row.querySelector('.wpdm-text-size'), false);
+    // Conditional rows in Schema Add/Edit Form
+    function syncSchemaConditionalRows() {
+        const typeSelect = document.querySelector('.wpdm-schema-type-select');
+        if (!typeSelect) {
+            return;
+        }
+        const selected = typeSelect.value;
+        document.querySelectorAll('.wpdm-cond-row').forEach(function (row) {
+            const matches = row.classList.contains('wpdm-cond-' + selected);
+            row.style.display = matches ? 'table-row' : 'none';
+        });
+    }
 
-            // Show relevant options
-            if (fieldType === 'dropdown') {
-                toggleDisplay(row.querySelector('.wpdm-dropdown-options'), true);
-            } else if (fieldType === 'integer') {
-                toggleDisplay(row.querySelector('.wpdm-integer-size'), true);
-            } else if (fieldType === 'number') {
-                toggleDisplay(row.querySelector('.wpdm-decimal-options'), true);
-            } else if (fieldType === 'text') {
-                toggleDisplay(row.querySelector('.wpdm-text-size'), true);
+    const schemaTypeSelect = document.querySelector('.wpdm-schema-type-select');
+    if (schemaTypeSelect) {
+        schemaTypeSelect.addEventListener('change', syncSchemaConditionalRows);
+        syncSchemaConditionalRows();
+    }
+
+    // Color picker <-> hex input sync
+    document.addEventListener('input', function (e) {
+        if (e.target.matches('.wpdm-color-picker-native')) {
+            const group = e.target.closest('.wpdm-color-input-group');
+            const textInput = group ? group.querySelector('.wpdm-color-text') : null;
+            if (textInput) {
+                textInput.value = e.target.value;
+            }
+        }
+
+        if (e.target.matches('.wpdm-color-text')) {
+            const group = e.target.closest('.wpdm-color-input-group');
+            const colorInput = group ? group.querySelector('.wpdm-color-picker-native') : null;
+            if (colorInput && /^#[0-9A-F]{6}$/i.test(e.target.value)) {
+                colorInput.value = e.target.value;
             }
         }
     });
 
-    /**
-     * Add a new field row
-     */
+    function copyTextWithFeedback(btn, text) {
+        function showSuccess() {
+            const originalText = btn.textContent;
+            btn.textContent = '✓';
+            btn.classList.add('wpdm-copy-success');
+            setTimeout(function () {
+                btn.textContent = originalText;
+                btn.classList.remove('wpdm-copy-success');
+            }, 1500);
+        }
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(showSuccess).catch(function () {
+                window.alert('Failed to copy. Please select and copy manually.');
+            });
+            return;
+        }
+
+        const input = btn.previousElementSibling;
+        if (input && input.tagName === 'INPUT') {
+            input.select();
+            try {
+                document.execCommand('copy');
+                showSuccess();
+            } catch (err) {
+                window.alert('Failed to copy. Please select and copy manually.');
+            }
+        }
+    }
+
+    function openMediaUploaderForField(btn) {
+        if (typeof wp === 'undefined' || !wp.media) {
+            window.alert('WordPress Media Library not loaded.');
+            return;
+        }
+
+        const wrapper = btn.closest('.wpdm-media-field');
+        const inputField = wrapper ? wrapper.querySelector('.wpdm-image-input') : btn.previousElementSibling;
+        const previewContainer = wrapper ? wrapper.querySelector('.wpdm-image-preview') : btn.nextElementSibling;
+
+        // Create a fresh frame bound to this specific field so multiple image fields never collide.
+        const frame = wp.media({
+            title: 'Select Image',
+            button: { text: 'Use this image' },
+            multiple: false,
+            library: { type: 'image' }
+        });
+
+        frame.on('select', function () {
+            const attachment = frame.state().get('selection').first().toJSON();
+            // Store attachment ID (WP 7.1+ AVIF/HEIC/srcset compatible); fallback to URL if unavailable.
+            if (inputField) {
+                inputField.value = attachment.id ? String(attachment.id) : (attachment.url || '');
+            }
+
+            if (previewContainer && attachment.url) {
+                previewContainer.textContent = '';
+                const img = document.createElement('img');
+                img.src = (attachment.sizes && attachment.sizes.thumbnail) ? attachment.sizes.thumbnail.url : attachment.url;
+                img.alt = attachment.alt || '';
+                img.className = 'wpdm-preview-thumb';
+
+                const removeBtn = document.createElement('button');
+                removeBtn.type = 'button';
+                removeBtn.className = 'button wpdm-remove-image-btn';
+                removeBtn.textContent = 'Remove Image';
+
+                previewContainer.appendChild(img);
+                previewContainer.appendChild(removeBtn);
+            }
+        });
+
+        frame.open();
+    }
+
     function addFieldRow() {
-        // Check if there are existing rows to resume counter
         if (fieldCounter === 0) {
             const existingRows = document.querySelectorAll('.wpdm-field-row');
             if (existingRows.length > 0) {
-                // Should find max ID to avoid collisions if we were editing existing structure
-                // But usually this form starts fresh. If editing, PHP should render rows.
-                // For now, let's just increment safely.
                 fieldCounter = existingRows.length;
             }
         }
@@ -98,24 +277,24 @@ document.addEventListener('DOMContentLoaded', function () {
             <div class="wpdm-field-row" data-field-id="${fieldCounter}">
                 <h4>Field #${fieldCounter}</h4>
                 <a href="#" class="wpdm-remove-field" title="Remove Field">✕</a>
-                
+
                 <div class="field-group">
                     <div class="field-item">
                         <label>Label *</label>
                         <input type="text" name="fields[${fieldCounter}][label]" class="wpdm-field-name" required />
                     </div>
-                    
+
                     <div class="field-item">
                         <label>Column Name (Slug) *</label>
-                        <input type="text" name="fields[${fieldCounter}][name]" class="wpdm-field-slug" required pattern="[a-z0-9_]+" />
+                        <input type="text" name="fields[${fieldCounter}][name]" class="wpdm-field-slug" required pattern="[a-z0-9_]+" maxlength="48" />
                         <small>Lowercase, numbers, underscores only</small>
                     </div>
-                    
+
                     <div class="field-item">
                         <label>Type *</label>
                         <select name="fields[${fieldCounter}][type]" class="wpdm-field-type" required>
-                            <option value="text">Text</option>
-                            <option value="textarea" selected>Textarea</option>
+                            <option value="text" selected>Text</option>
+                            <option value="textarea">Textarea</option>
                             <option value="number">Number (Decimal)</option>
                             <option value="integer">Integer</option>
                             <option value="email">Email</option>
@@ -127,8 +306,7 @@ document.addEventListener('DOMContentLoaded', function () {
                         </select>
                     </div>
                 </div>
-                
-                <!-- Integer Size (shown only for integer type) -->
+
                 <div class="wpdm-integer-size" style="display: none; margin-top: 15px;">
                     <label><strong>Integer Size</strong></label>
                     <select name="fields[${fieldCounter}][integer_size]" style="width: 100%;">
@@ -139,27 +317,22 @@ document.addEventListener('DOMContentLoaded', function () {
                         <option value="BIGINT" selected>BIGINT (default, very large)</option>
                     </select>
                 </div>
-                
-                <!-- Decimal Options (shown only for number type) -->
+
                 <div class="wpdm-decimal-options" style="display: none; margin-top: 15px;">
                     <label><strong>Decimal Options</strong></label>
                     <div style="margin-top: 8px;">
                         <label style="display: block; margin-bottom: 5px;">
                             Precision (total digits):
-                            <input type="number" name="fields[${fieldCounter}][decimal_precision]" 
-                                   value="10" min="1" max="65" style="width: 80px;" />
+                            <input type="number" name="fields[${fieldCounter}][decimal_precision]" value="10" min="1" max="65" style="width: 80px;" />
                         </label>
                         <label style="display: block;">
                             Scale (decimal places):
-                            <input type="number" name="fields[${fieldCounter}][decimal_scale]" 
-                                   value="2" min="0" max="30" style="width: 80px;" />
+                            <input type="number" name="fields[${fieldCounter}][decimal_scale]" value="2" min="0" max="30" style="width: 80px;" />
                         </label>
-                        <small>E.g., DECIMAL(10,2) stores up to 99999999.99</small>
                     </div>
                 </div>
-                
-                <!-- Text/VARCHAR Size (shown only for text type) -->
-                <div class="wpdm-text-size" style="display: none; margin-top: 15px;">
+
+                <div class="wpdm-text-size" style="margin-top: 15px;">
                     <label><strong>Text Size</strong></label>
                     <select name="fields[${fieldCounter}][text_size]" style="width: 100%;">
                         <option value="50">VARCHAR(50) - Short text</option>
@@ -169,14 +342,12 @@ document.addEventListener('DOMContentLoaded', function () {
                         <option value="TEXT">TEXT - Unlimited size</option>
                     </select>
                 </div>
-                
-                <!-- Dropdown Options (shown only for dropdown type) -->
+
                 <div class="wpdm-dropdown-options" style="display: none; margin-top: 15px;">
                     <label><strong>Dropdown Options</strong> (one per line)</label>
                     <textarea name="fields[${fieldCounter}][options_text]" rows="4" placeholder="Option 1&#10;Option 2&#10;Option 3" style="width: 100%;"></textarea>
-                    <small>Each option on a new line</small>
                 </div>
-                
+
                 <div class="checkbox-group">
                     <label>
                         <input type="checkbox" name="fields[${fieldCounter}][is_displayable]" value="1" checked />
@@ -199,148 +370,7 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     }
 
-    // Add initial field if container is empty
     if (container && container.children.length === 0) {
         addFieldRow();
     }
-
-    // Color Picker Sync
-    // Sync native color picker input with text input
-    document.addEventListener('input', function (e) {
-        if (e.target.matches('.wpdm-color-picker-native')) {
-            const group = e.target.closest('.wpdm-color-input-group');
-            const textInput = group.querySelector('.wpdm-color-text');
-            if (textInput) {
-                textInput.value = e.target.value;
-            }
-        }
-
-        if (e.target.matches('.wpdm-color-text')) {
-            const group = e.target.closest('.wpdm-color-input-group');
-            const colorInput = group.querySelector('.wpdm-color-picker-native');
-            const val = e.target.value;
-
-            // Only update picker if valid hex
-            if (colorInput && /^#[0-9A-F]{6}$/i.test(val)) {
-                colorInput.value = val;
-            }
-        }
-    });
-
-    // Copy to Clipboard Functionality
-    document.addEventListener('click', function (e) {
-        if (e.target.matches('.wpdm-copy-btn') || e.target.closest('.wpdm-copy-btn')) {
-            const btn = e.target.matches('.wpdm-copy-btn') ? e.target : e.target.closest('.wpdm-copy-btn');
-            const text = btn.getAttribute('data-clipboard-text');
-
-            // Copy to clipboard
-            if (navigator.clipboard && navigator.clipboard.writeText) {
-                navigator.clipboard.writeText(text).then(function () {
-                    // Success feedback
-                    const originalText = btn.textContent;
-                    btn.textContent = '✓';
-                    btn.style.backgroundColor = '#00a32a';
-                    btn.style.color = '#fff';
-
-                    setTimeout(function () {
-                        btn.textContent = originalText;
-                        btn.style.backgroundColor = '';
-                        btn.style.color = '';
-                    }, 1500);
-                }).catch(function (err) {
-                    console.error('Could not copy text: ', err);
-                    alert('Failed to copy. Please select and copy manually.');
-                });
-            } else {
-                // Fallback for older browsers
-                const input = btn.previousElementSibling;
-                if (input && input.tagName === 'INPUT') {
-                    input.select();
-                    try {
-                        document.execCommand('copy');
-                        const originalText = btn.textContent;
-                        btn.textContent = '✓';
-                        btn.style.backgroundColor = '#00a32a';
-                        btn.style.color = '#fff';
-
-                        setTimeout(function () {
-                            btn.textContent = originalText;
-                            btn.style.backgroundColor = '';
-                            btn.style.color = '';
-                        }, 1500);
-                    } catch (err) {
-                        alert('Failed to copy. Please select and copy manually.');
-                    }
-                }
-            }
-        }
-    });
-
-    // WordPress Media Uploader for Image Fields
-    let mediaUploader;
-
-    document.addEventListener('click', function (e) {
-        if (e.target.matches('.wpdm-upload-image-btn') || e.target.closest('.wpdm-upload-image-btn')) {
-            e.preventDefault();
-
-            const btn = e.target.matches('.wpdm-upload-image-btn') ? e.target : e.target.closest('.wpdm-upload-image-btn');
-            const inputField = btn.previousElementSibling;
-            const previewContainer = btn.nextElementSibling;
-
-            // Check for wp object
-            if (typeof wp === 'undefined' || !wp.media) {
-                alert('WordPress Media Library not loaded.');
-                return;
-            }
-
-            // If the uploader object has already been created, reopen the dialog
-            if (mediaUploader) {
-                mediaUploader.open();
-                return;
-            }
-
-            // Create the media uploader
-            mediaUploader = wp.media({
-                title: 'Select Image',
-                button: {
-                    text: 'Use this image'
-                },
-                multiple: false,
-                library: {
-                    type: 'image'
-                }
-            });
-
-            // When an image is selected, run a callback
-            mediaUploader.on('select', function () {
-                const attachment = mediaUploader.state().get('selection').first().toJSON();
-
-                // Set the image URL in the input field
-                inputField.value = attachment.url;
-
-                // Show thumbnail preview
-                if (previewContainer) {
-                    previewContainer.innerHTML = `
-                        <img src="${attachment.url}" style="max-width: 100px; max-height: 100px; display: block; margin-top: 10px;" />
-                        <button type="button" class="button wpdm-remove-image-btn" style="margin-top: 5px;">Remove Image</button>
-                    `;
-                }
-            });
-
-            // Open the uploader dialog
-            mediaUploader.open();
-        }
-
-        // Remove image functionality
-        if (e.target.matches('.wpdm-remove-image-btn')) {
-            e.preventDefault();
-            const previewContainer = e.target.parentElement;
-            const uploadBtn = previewContainer.previousElementSibling;
-            const inputField = uploadBtn.previousElementSibling;
-
-            // Clear input and preview
-            inputField.value = '';
-            previewContainer.innerHTML = '';
-        }
-    });
 });

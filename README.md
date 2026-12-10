@@ -1,8 +1,8 @@
 # WP Database Maker
 
-[![WordPress Plugin Version](https://img.shields.io/badge/version-1.1.1-blue.svg)](https://github.com/KyriakosGian/wp-database-maker)
-[![WordPress Compatibility](https://img.shields.io/badge/wordpress-6.0%2B-blue.svg)](https://wordpress.org/)
-[![PHP Version](https://img.shields.io/badge/php-8.0%2B-purple.svg)](https://www.php.net/)
+[![WordPress Plugin Version](https://img.shields.io/badge/version-2.0.0-blue.svg)](https://github.com/KyriakosGian/wp-database-maker)
+[![WordPress Compatibility](https://img.shields.io/badge/wordpress-6.5%E2%80%937.2%2B-blue.svg)](https://wordpress.org/)
+[![PHP Version](https://img.shields.io/badge/php-8.0%E2%80%938.5-purple.svg)](https://www.php.net/)
 [![License](https://img.shields.io/badge/license-GPL--2.0%2B-green.svg)](LICENSE)
 
 A powerful WordPress plugin for creating and managing custom database tables with a beautiful frontend interface, comprehensive validation, and backup/restore capabilities.
@@ -22,14 +22,18 @@ A powerful WordPress plugin for creating and managing custom database tables wit
 
 ![Admin Moderation](wp-database-maker/assets/screenshot-2.png)
 
-### Advanced Features
-- **Backup & Restore** - JSON-based backup system for schema and data
-- **Import/Export** - CSV import/export with UTF-8 support
-- **Schema Management** - Add, edit, remove, and reorder fields dynamically
-- **Styling System** - Full customization of colors, fonts, spacing, and more
+### Advanced & WordPress 7.x Features
+- **Gutenberg API v3 Blocks** - Native `Database Maker Table` (`wpdm/table`) and `Database Maker Form` (`wpdm/form`) blocks with live preview and WP 7.1+ iframed editor support
+- **Interactivity API** - Live search, column sorting, and pagination without full-page reloads
+- **REST API (`/wp-json/wpdm/v1/`)** - Full endpoints for tables, schemas, and record CRUD
+- **WordPress 7.0+ Abilities API** - Exposes `wpdm/list-tables`, `wpdm/get-table-schema`, and `wpdm/query-records` for core AI Connectors & automation
+- **Bulk Actions & Admin Search** - Bulk Approve, Hide, and Delete records with search in the admin panel
+- **Backup & Restore** - JSON-based backup system for schema, validation rules, styling, and data
+- **Import/Export** - UTF-8 CSV import/export with formula injection protection
+- **Schema Management** - Add, edit, remove, and reorder fields dynamically with validation rules
+- **Styling System** - Full customization of colors, fonts, spacing, and sanitized custom CSS
 - **Validation Rules** - Email/URL format, min/max length, min/max values, regex patterns
-- **Search & Filter** - Real-time search with status filtering
-- **Sortable Columns** - Click column headers to sort data
+- **Modern Media Support** - Stores WordPress attachment IDs (with legacy URL fallback) for AVIF/HEIC, `srcset`, and lazy loading
 
 ![Backup & Restore](wp-database-maker/assets/screenshot-3.png)
 
@@ -223,8 +227,8 @@ Access styling from: **Manage Table → Settings Tab → Styling**
 
 ## 🔄 Requirements
 
-- **WordPress:** 6.0 or higher
-- **PHP:** 8.0 or higher
+- **WordPress:** 6.5 or higher (tested up to 7.2+)
+- **PHP:** 8.0 or higher (PHP 8.3–8.5 compatible)
 - **MySQL:** 5.7+ or MariaDB 10.2+
 
 ## 📝 Changelog
@@ -271,12 +275,14 @@ If you find this plugin helpful, please consider:
 
 ## 🗺️ Roadmap
 
-- [ ] Bulk actions for records
-- [ ] Advanced search with filters
-- [ ] Export to JSON/Excel
-- [ ] REST API endpoints
+- [x] Bulk actions for records
+- [x] REST API endpoints (`/wp-json/wpdm/v1/`)
+- [x] Gutenberg API v3 blocks & Interactivity API
+- [x] WordPress 7.x Abilities API integration
+- [ ] Advanced multi-column search filters
+- [ ] Export to Excel (XLSX)
 - [ ] Audit trail logging
-- [ ] Multi-language support
+- [ ] Multi-language translation packs (.pot/.po)
 
 ## ❓ FAQ
 

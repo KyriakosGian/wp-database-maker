@@ -1,0 +1,22 @@
+{
+	"name": "kyriakosgian/wp-database-maker",
+	"description": "WordPress plugin for creating and managing custom MySQL tables with full CRUD, Gutenberg blocks, Interactivity API, REST API, and WordPress 7.x Abilities API.",
+	"type": "wordpress-plugin",
+	"license": "GPL-2.0-or-later",
+	"require": {
+		"php": ">=8.0"
+	},
+	"require-dev": {
+		"squizlabs/php_codesniffer": "^3.10",
+		"wp-coding-standards/wpcs": "^3.1"
+	},
+	"scripts": {
+		"lint": "find wp-database-maker -name '*.php' -exec php -l {} \\;",
+		"phpcs": "phpcs --standard=WordPress wp-database-maker"
+	},
+	"config": {
+		"allow-plugins": {
+			"dealerdirect/phpcodesniffer-composer-installer": true
+		}
+	}
+}

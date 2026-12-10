@@ -5,6 +5,45 @@ All notable changes to WP Database Maker will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.0] - 2026-12-11
+
+### Security
+- **Fixed SQL Injection in Column DDL**: Strictly whitelisted `int_size` (`TINYINT`, `SMALLINT`, `MEDIUMINT`, `INT`, `BIGINT`) and unified column type resolution across `create_table()`, `add_column()`, and `modify_column_metadata()`, plus migrated identifier queries to `$wpdb->prepare( '... %i ...' )`.
+- **Fixed Missing Capability Check**: Added `current_user_can( 'manage_options' )` enforcement to frontend status toggles and converted all state-changing actions (table deletion, row deletion/moderation, schema changes, style resets) from `GET` to nonce-protected `POST` forms.
+- **Fixed Open Redirect / Host Header Injection**: Replaced raw `$_SERVER['HTTP_HOST']` + `wp_redirect()` calls with `wp_safe_redirect()` and `wp_get_referer()` / `home_url()`.
+- **Hardened Rate Limiting & Spam Protection**: Stopped trusting spoofable proxy headers (`X-Forwarded-For`, `CF-Connecting-IP`) by default unless configured via `wpdm_trusted_proxies` filter; added honeypot field and `wpdm_verify_public_submission` filter hook for Turnstile/reCAPTCHA.
+- **Hardened CSS Sanitization**: Whitelisted allowed `font_family` values, stripped unsafe CSS directives (`@import`, `expression()`, `javascript:`, `</style>`), and switched to `wp_add_inline_style()`.
+- **CSV Formula Injection & Upload Validation**: Prefixed spreadsheet formula characters (`=`, `+`, `-`, `@`) on CSV export; added file size, extension, and upload checks on CSV import and JSON restore.
+- **Safe Regex Compilation**: Validated custom regex patterns before saving to prevent PHP warnings and delimiter injection.
+
+### Fixed
+- **Validation Error Reporting**: Fixed `WP_Error` being treated as truthy on public form submissions, frontend editing, and CSV import (users now see the actual validation error message instead of a false success message).
+- **Magic Slashes (`wp_unslash`)**: Properly unslashed `$_POST` and `$_GET` inputs across admin and frontend handlers so quotes and apostrophes save cleanly.
+- **Required Zero Values**: Replaced `empty()` checks with strict empty checking so numeric `0` is accepted for required fields.
+- **Schema Validation Metadata Persistence**: Preserved `validation` rules in MySQL column `COMMENT` metadata on `create_table()`, `add_column()`, `modify_column_metadata()`, and backup restore.
+- **Type-Aware Search**: Applied `COLLATE utf8mb4_unicode_ci` only to text/varchar columns and safely cast non-string searchable columns with `CAST(%i AS CHAR)`.
+- **Multi-Image Media Uploader**: Fixed singleton closure bug in `admin.js` when a table has multiple image fields.
+- **Undefined `$field_label` Warning**: Fixed PHP 8.x warning when rendering image cells on the frontend.
+- **PHP 8.4/8.5 Compatibility**: Added explicit `$escape` parameter to all `fputcsv()` / `fgetcsv()` calls and guarded `$_GET` loops with `is_scalar()`.
+- **Complete Uninstall & Table Cleanup**: Deleting a table or uninstalling the plugin now removes all associated `wpdm_*` options and transients.
+
+### Added
+- **WordPress 7.x Gutenberg Blocks (`apiVersion: 3`)**: Added native `wpdm/table` and `wpdm/form` blocks with zero-build Editor UI, live `ServerSideRender` previews, and full compatibility with WordPress 7.1+ strictly iframed editors.
+- **WordPress Interactivity API Support**: Added ES module (`blocks/table/view.js`) for live client-side search, sorting, and pagination without full-page reloads (with progressive fallback).
+- **REST API (`/wp-json/wpdm/v1/`)**: Added endpoints for listing tables, inspecting schemas, and full record CRUD with permission callbacks and pagination headers.
+- **WordPress 7.0+ Abilities API Integration**: Registered read-only, schema-driven abilities (`wpdm/list-tables`, `wpdm/get-table-schema`, `wpdm/query-records`) when `wp_register_ability()` is available.
+- **Admin Bulk Actions & Search**: Added bulk Approve, Hide, and Delete actions plus admin search bar on the Records List screen.
+- **Schema Validation Rules UI**: Added min/max length, min/max value, and regex pattern inputs directly in the Schema tab for both adding and editing fields.
+- **Modern Image Attachment Support**: Image fields now store WordPress attachment IDs (with backward compatibility for legacy URLs), automatically leveraging AVIF/HEIC, `srcset`, and lazy loading.
+- **CI Workflow**: Added GitHub Actions PHP 8.0–8.4 syntax lint & `block.json` validation workflow plus `composer.json` for WPCS checks.
+
+### Changed
+- **Modular Admin Architecture**: Refactored the ~3,000-line `class-wpdm-admin.php` into a slim orchestrator, 6 dedicated admin controllers (`includes/admin/`), and 9 separated view templates (`templates/admin/`). Removed obsolete dead file `includes/class-wpdm-admin-import-export.php`.
+- **Performance & Caching**: Switched to conditional frontend asset loading (zero overhead on pages without tables/forms), added WordPress Object Cache (`wp_cache_*`) for table lists and schemas, streamed CSV exports in chunks, and added `idx_status` / `idx_created_at` indexes on newly created tables.
+- Updated minimum WordPress requirement to **6.5+** (tested up to **7.2**).
+
+---
+
 ## [1.1.1] - 2026-01-13
 
 ### Added

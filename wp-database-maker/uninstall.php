@@ -1,44 +1,60 @@
 <?php
 /**
  * Uninstall script
- * Removes all plugin tables when the plugin is uninstalled
+ *
+ * Removes all plugin tables, options, and transients when the plugin is uninstalled.
+ *
+ * @package WP_Database_Maker
  */
 
-// Exit if not called from WordPress
+// Exit if not called from WordPress.
 if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
-    exit;
+	exit;
 }
 
 global $wpdb;
 
-// Find all tables with the plugin prefix
-$pattern = $wpdb->prefix . 'wpdm_%';
-$tables = $wpdb->get_results( 
-    $wpdb->prepare( "SHOW TABLES LIKE %s", $pattern ),
-    ARRAY_N 
+$expected_prefix = $wpdb->prefix . 'wpdm_';
+$pattern         = $wpdb->esc_like( $expected_prefix ) . '%';
+
+// Find all tables with the plugin prefix.
+$tables = $wpdb->get_results(
+	$wpdb->prepare( 'SHOW TABLES LIKE %s', $pattern ),
+	ARRAY_N
 );
 
-// Drop each table
-foreach ( $tables as $table ) {
-    $table_name = $table[0];
-    
-    // Security: Validate table name matches expected pattern
-    // Only drop tables that start with our prefix and contain only alphanumeric + underscore
-    $expected_prefix = $wpdb->prefix . 'wpdm_';
-    
-    // Validate table name format
-    if ( strpos( $table_name, $expected_prefix ) === 0 ) {
-        // Extract the slug part after the prefix
-        $slug_part = substr( $table_name, strlen( $expected_prefix ) );
-        
-        // Validate slug contains only alphanumeric and underscore
-        if ( preg_match( '/^[a-zA-Z0-9_]+$/', $slug_part ) ) {
-            // Use esc_sql for additional safety
-            $safe_table_name = esc_sql( $table_name );
-            $wpdb->query( "DROP TABLE IF EXISTS `{$safe_table_name}`" );
-        }
-    }
+if ( is_array( $tables ) ) {
+	foreach ( $tables as $table ) {
+		$table_name = $table[0] ?? '';
+
+		// Security: Validate table name starts with our prefix and slug matches allowed characters.
+		if ( str_starts_with( $table_name, $expected_prefix ) ) {
+			$slug_part = substr( $table_name, strlen( $expected_prefix ) );
+
+			// Allow alphanumeric, underscore, and hyphen (legacy slugs created with sanitize_key).
+			if ( preg_match( '/^[a-zA-Z0-9_-]+$/', $slug_part ) ) {
+				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange
+				$wpdb->query(
+					$wpdb->prepare( 'DROP TABLE IF EXISTS %i', $table_name )
+				);
+			}
+		}
+	}
 }
 
-// Clean up any options (if we add any in the future)
-delete_option( 'wpdm_version' );
+// Clean up all plugin options and transients.
+$option_patterns = [
+	$wpdb->esc_like( 'wpdm_' ) . '%',
+	$wpdb->esc_like( '_transient_wpdm_' ) . '%',
+	$wpdb->esc_like( '_transient_timeout_wpdm_' ) . '%',
+];
+
+foreach ( $option_patterns as $opt_pattern ) {
+	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+	$wpdb->query(
+		$wpdb->prepare(
+			"DELETE FROM {$wpdb->options} WHERE option_name LIKE %s",
+			$opt_pattern
+		)
+	);
+}

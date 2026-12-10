@@ -1,0 +1,38 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "wpdm/table",
+	"version": "2.0.0",
+	"title": "Database Maker Table",
+	"category": "widgets",
+	"icon": "database-view",
+	"description": "Display a custom WP Database Maker table with live search, sorting, and pagination.",
+	"keywords": [ "database", "table", "crud", "wpdm", "data" ],
+	"textdomain": "wpdm",
+	"attributes": {
+		"table": {
+			"type": "string",
+			"default": ""
+		},
+		"perPage": {
+			"type": "integer",
+			"default": 10
+		},
+		"interactive": {
+			"type": "boolean",
+			"default": true
+		}
+	},
+	"supports": {
+		"html": false,
+		"interactivity": true,
+		"align": [ "wide", "full" ],
+		"spacing": {
+			"margin": true,
+			"padding": true
+		}
+	},
+	"editorScript": "wpdm-block-table-editor",
+	"style": "wpdm-frontend",
+	"render": "file:./render.php"
+}

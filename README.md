@@ -107,7 +107,9 @@ Allow users to submit data:
 | **Number** | Decimal numbers | Min/max values |
 | **Integer** | Whole numbers | Min/max values |
 | **Email** | Email addresses | Format validation |
-| **URL** | Web addresses | Format validation |s
+| **URL** | Web addresses | Format validation |
+| **Date** | Calendar dates (`YYYY-MM-DD`) | Date format validation |
+| **Image** | Media Library attachment ID or URL | Attachment ID / URL validation |
 | **Dropdown** | Select options | Custom options |
 | **Checkbox** | Boolean values | True/false |
 
@@ -122,7 +124,7 @@ Set validation rules when creating/editing fields:
 
 ### Styling Options
 
-Access styling from: **Manage Table → Settings Tab → Styling**
+Access styling from: **Manage Table → Styling Tab**
 
 #### Colors
 - Header Background & Text
@@ -175,17 +177,19 @@ Access styling from: **Manage Table → Settings Tab → Styling**
 
 ## 🔧 Advanced Usage
 
-### Shortcode Parameters
+### Shortcode Parameters & Blocks
 
 #### Display Table
 ```
-[database_maker table="slug"]
+[database_maker table="slug" per_page="10" interactive="true"]
 ```
+Or insert the native **Database Maker Table** (`wpdm/table`) Gutenberg block.
 
 #### Submission Form
 ```
 [database_maker_form table="slug"]
 ```
+Or insert the native **Database Maker Form** (`wpdm/form`) Gutenberg block.
 ![Submission Form](wp-database-maker/assets/screenshot-5.png)
 
 ### Schema Management

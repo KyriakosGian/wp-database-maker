@@ -1,6 +1,8 @@
 # WPDatabaseMaker | Οδηγίες συνεργασίας
 
-Για τους γενικούς κανόνες συνεργασίας, καθαρισμού και εγκρίσεων ισχύει το [AGENTS.md του Project-Starter](../Project-Starter/AGENTS.md). Αυτό είναι το μοναδικό `AGENTS.md` του project.
+Εφάρμοσε τους [κοινούς κανόνες](../Project-Starter/AGENTS.md) μαζί με τις ειδικές οδηγίες του έργου. Αν έχεις πρόσβαση στο τοπικό AiBrain, ακολούθησε τον [οδηγό μνήμης](../../AiBrain/knowledge-base/memory-guide.md) για τη [σημείωση έργου](../../AiBrain/knowledge-base/projects/wp-database-maker.md).
+
+Αυτό είναι το μοναδικό `AGENTS.md` του project.
 
 ## Έργο και δομή
 
@@ -32,7 +34,3 @@
 - Τα πακέτα release (`wp-database-maker.vX.Y.Z.zip`) περιέχουν μόνο τον φάκελο `wp-database-maker/` (με POSIX `/` paths και το `readme.txt` μέσα στη ρίζα του plugin), αγνοούνται από το `.gitignore` και δεν περιλαμβάνουν `AGENTS.md`, `.github/` ή `composer.json`.
 - Κράτα συγχρονισμένο τον αριθμό έκδοσης σε `wp-database-maker.php`, `readme.txt`, `README.md`, `CHANGELOG.md` και στα δύο `blocks/*/block.json`.
 - Ενεργή εγκατάσταση δοκιμών/παραγωγής: `sarlist.org` (πίνακας `sar_list`, WordPress 7.x, LiteSpeed Cache). Μετά από αναβάθμιση χρειάζεται εκκαθάριση LiteSpeed Cache και προτείνεται εξαίρεση της σελίδας δημόσιας φόρμας από το page cache για φρέσκο nonce.
-
-## Κοινή μνήμη Obsidian
-
-Όταν είναι διαθέσιμο το τοπικό vault AiFolder, διάβασε τη σημείωση `$env:USERPROFILE\Documents\Projects\AiFolder\knowledge-base\projects\wp-database-maker.md` και τις `$env:USERPROFILE\Documents\Projects\AiFolder\knowledge-base\codex-memory-guide.md`. Ενημέρωσε την υπάρχουσα σημείωση για μόνιμες οδηγίες, επιβεβαιωμένες αποφάσεις και συνέχεια εργασιών. Χρησιμοποίησε την κύρια τεκμηρίωση του έργου ως πηγή και παρέπεμψε σε αυτήν από το vault.
